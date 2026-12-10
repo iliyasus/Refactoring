@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root/Lesson10/Отрефакторенный код"
+
+if [ -x "$repo_root/.venv/Scripts/python.exe" ]; then
+    python="$repo_root/.venv/Scripts/python.exe"
+else
+    python=python
+fi
+
+"$python" -m ruff check .
+"$python" -m ruff format --check .
+"$python" -m pytest
