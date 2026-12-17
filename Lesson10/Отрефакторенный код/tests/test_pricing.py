@@ -6,6 +6,7 @@ from delivery_pricing.models import ServiceLevel, Shipment
 from delivery_pricing.pricing import calculate_quote
 
 
+# parametrize запускает один тест с разными данными: здесь по разу для каждого тарифа.
 @pytest.mark.parametrize(
     ("service", "expected"),
     [
@@ -24,6 +25,7 @@ def test_quote_uses_rate_for_selected_service(
 
 
 def test_fragile_fee_is_added_before_discount() -> None:
+    # Проверяем порядок: сначала +3 за хрупкость, затем скидка 10%.
     shipment = Shipment(
         Decimal("2"),
         50,
@@ -35,6 +37,7 @@ def test_fragile_fee_is_added_before_discount() -> None:
     assert calculate_quote(shipment).total == Decimal("12.60")
 
 
+# Граничные и некорректные данные: вес, расстояние и скидка.
 @pytest.mark.parametrize(
     ("weight", "distance", "discount"),
     [
@@ -49,10 +52,12 @@ def test_fragile_fee_is_added_before_discount() -> None:
 def test_shipment_rejects_invalid_values(
     weight: Decimal, distance: int, discount: Decimal
 ) -> None:
+    # Тест проходит только если создание посылки вызывает ожидаемый ValueError.
     with pytest.raises(ValueError):
         Shipment(weight, distance, ServiceLevel.STANDARD, discount_percent=discount)
 
 
+# Название неточное: здесь проверяются скидка 50% и цена 2.92, не бесплатная доставка.
 def test_free_shipping_discount_returns_zero() -> None:
     shipment = Shipment(
         Decimal("1"), 1, ServiceLevel.STANDARD, discount_percent=Decimal("50")
@@ -62,6 +67,7 @@ def test_free_shipping_discount_returns_zero() -> None:
 
 
 def test_quote_rounds_half_up_to_cents() -> None:
+    # 3.035 округляется до 3.04 по правилу ROUND_HALF_UP.
     shipment = Shipment(
         Decimal("1"), 4, ServiceLevel.STANDARD, discount_percent=Decimal("50")
     )

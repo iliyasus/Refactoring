@@ -1,1 +1,2 @@
-Отрефакторенный код/hooks/pre-commit text eol=lf
+# Кавычки нужны из-за пробела; LF сохраняет совместимость shell-hook с Git на Windows.
+"Отрефакторенный код/hooks/pre-commit" text eol=lf

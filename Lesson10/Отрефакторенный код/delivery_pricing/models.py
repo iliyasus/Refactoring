@@ -3,6 +3,7 @@ from decimal import Decimal
 from enum import StrEnum
 
 
+# StrEnum перечисляет допустимые тарифы со строковыми значениями (Python 3.11+).
 class ServiceLevel(StrEnum):
     STANDARD = "standard"
     EXPRESS = "express"
@@ -10,6 +11,7 @@ class ServiceLevel(StrEnum):
     INTERNATIONAL = "international"
 
 
+# dataclass создаёт конструктор и сравнение; frozen запрещает обычное изменение полей.
 @dataclass(frozen=True)
 class Shipment:
     weight_kg: Decimal
@@ -19,6 +21,8 @@ class Shipment:
     discount_percent: Decimal = Decimal("0")
 
     def __post_init__(self) -> None:
+        # Вызывается после создания: недопустимые данные вызывают ValueError.
+        # Аннотации типов сами не проверяют вход во время работы.
         if self.weight_kg <= 0:
             raise ValueError("Вес должен быть больше нуля")
         if self.distance_km <= 0:
@@ -27,6 +31,7 @@ class Shipment:
             raise ValueError("Скидка должна быть от 0 до 50 процентов")
 
 
+# Quote — результат расчёта; Shipment выше описывает входные данные.
 @dataclass(frozen=True)
 class Quote:
     total: Decimal

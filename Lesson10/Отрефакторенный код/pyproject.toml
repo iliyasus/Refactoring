@@ -1,13 +1,18 @@
+# pytest ищет тесты в tests; -ra добавляет сведения о результатах тестирования.
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
 
 [tool.ruff]
 line-length = 88
+# Минимальный целевой синтаксис: Python 3.11; модели также используют StrEnum.
 target-version = "py311"
 
 [tool.ruff.lint]
+# E/F — ошибки и стиль, I — импорты, UP — современный синтаксис,
+# B — частые ошибки, SIM — упрощения, C90 — цикломатическая сложность.
 select = ["E", "F", "I", "UP", "B", "SIM", "C90"]
 
 [tool.ruff.lint.mccabe]
+# Линтер сообщает о функции, если её сложность выше 5.
 max-complexity = 5
