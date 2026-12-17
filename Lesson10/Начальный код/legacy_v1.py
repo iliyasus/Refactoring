@@ -1,6 +1,11 @@
+# Учебная v1: здесь смешаны тарифы, проверки, JSON, история, меню и ввод/вывод.
+# Это усложняет тестирование и изменение кода. В v2 обязанности разнесены.
+# Файл короче 200 строк и не содержит функций длиннее 50 строк, поэтому
+# формальному критерию размера God-модуля/функции из задания он не соответствует.
 import json
 import random
 
+# Глобальный список хранит историю только текущего запуска.
 orders = []
 DATA_FILE = "orders.json"
 
@@ -12,6 +17,7 @@ def calculate_price(weight, distance, service, fragile=False, discount=0):
     if distance <= 0:
         print("Расстояние должно быть больше нуля")
         return 0
+    # Четыре ветки выбирают тариф; числа в формулах не объясняют свои роли.
     if service == "standard":
         price = 4.5 + weight * 1.25 + distance * 0.08
     elif service == "express":
@@ -25,6 +31,7 @@ def calculate_price(weight, distance, service, fragile=False, discount=0):
         return 0
     if fragile:
         price = price + 3
+    # В v1 скидка ограничивается молча; v2 отклоняет её за пределами 0–50%.
     if discount < 0:
         discount = 0
     if discount > 50:
@@ -33,6 +40,7 @@ def calculate_price(weight, distance, service, fragile=False, discount=0):
     return round(price, 2)
 
 
+# Формулы тарифов здесь повторяют calculate_price: изменение легко внести не везде.
 def calculate_bulk_prices(packages, service):
     result = []
     for package in packages:
@@ -60,15 +68,20 @@ def save_order(order, filename=DATA_FILE):
         current = []
         try:
             current = json.load(open(filename))
+        # Голый except скрывает причину ошибки, в том числе повреждённый JSON.
+        # После этого запись может перезаписать прежние данные пустой историей.
         except:
             current = []
         current.append(order)
+        # Файлы открыты без with, поэтому их закрытие не управляется явно.
         json.dump(current, open(filename, "w"))
         print("Заказ сохранён")
     except:
         print("Не удалось сохранить заказ")
 
 
+# Список по умолчанию создаётся один раз; его изменение сохранилось бы между вызовами.
+# Здесь список не изменяется, но такой аргумент всё равно опасен при развитии кода.
 def show_history(history=[]):
     if len(history) == 0:
         print("История пока пуста")
@@ -78,6 +91,7 @@ def show_history(history=[]):
     return history
 
 
+# Меню привязано к input и print, поэтому его сложнее тестировать автоматически.
 def run():
     print("Сервис доставки")
     while True:
